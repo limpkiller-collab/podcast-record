@@ -206,6 +206,14 @@ function summaryDetailsHtml(episode) {
     `<div class="episode-summary">${summary}</div></details>`;
 }
 
+const SPOTIFY_ICON =
+  `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">` +
+  `<circle cx="12" cy="12" r="12" fill="#1db954"></circle>` +
+  `<path d="M17.9 10.9c-3.2-1.9-8.5-2.1-11.6-1.1" fill="none" stroke="#191414" stroke-width="1.7" stroke-linecap="round"></path>` +
+  `<path d="M17.4 13.5c-2.7-1.6-7-1.8-9.6-1" fill="none" stroke="#191414" stroke-width="1.5" stroke-linecap="round"></path>` +
+  `<path d="M16.9 15.9c-2.2-1.3-5.6-1.4-7.7-.8" fill="none" stroke="#191414" stroke-width="1.3" stroke-linecap="round"></path>` +
+  `</svg>`;
+
 /* ---------- 렌더링 ---------- */
 
 function renderChips() {
@@ -261,8 +269,8 @@ function episodeCardHtml(episode) {
   const p = episode.parsed;
   const dateText = p ? `${p.month}.${p.day} ${WEEKDAYS[p.weekday]}` : episode.date;
   const action = isPlayableLink(episode.link)
-    ? `<a class="listen-button" href="${escapeHtml(episode.link.trim())}" ` +
-      `target="_blank" rel="noopener noreferrer" aria-label="스포티파이에서 듣기">▶ 듣기</a>`
+    ? `<a class="spotify-button" href="${escapeHtml(episode.link.trim())}" ` +
+      `target="_blank" rel="noopener noreferrer" aria-label="스포티파이에서 듣기" title="스포티파이에서 듣기">${SPOTIFY_ICON}</a>`
     : `<span class="record-only">기록만 있음</span>`;
 
   return (
