@@ -188,7 +188,7 @@ function keywordsOf(summary) {
     if (seen.has(item)) continue;
     seen.add(item);
     out.push(item);
-    if (out.length >= 8) break;
+    if (out.length >= 6) break;
   }
   return out;
 }
@@ -196,9 +196,7 @@ function keywordsOf(summary) {
 function keywordChipsHtml(episode) {
   const keywords = keywordsOf(episode.summary);
   if (!keywords.length) return "";
-  return `<div class="keyword-chips">` +
-    keywords.map((k) => `<span class="keyword-chip">${escapeHtml(k)}</span>`).join("") +
-    `</div>`;
+  return `<p class="keyword-line">${keywords.map(escapeHtml).join(" · ")}</p>`;
 }
 
 function summaryDetailsHtml(episode) {
@@ -255,38 +253,28 @@ function renderHero(episode) {
     `</div>` +
     `<h2 class="hero-title">${escapeHtml(shortTitle(episode.title))}</h2>` +
     keywordChipsHtml(episode) +
-    summaryDetailsHtml(episode) +
     action;
   els.hero.hidden = false;
 }
 
 function episodeCardHtml(episode) {
   const p = episode.parsed;
-  const dayText = p ? String(p.day) : "–";
-  const weekdayText = p ? `${WEEKDAYS[p.weekday]}요일` : "";
-  const summary = summaryHtml(episode.summary);
-  // sandbox:// 링크(또는 링크 없음)는 버튼 없이 '기록만 있음'으로 표시한다.
+  const dateText = p ? `${p.month}.${p.day} ${WEEKDAYS[p.weekday]}` : episode.date;
   const action = isPlayableLink(episode.link)
     ? `<a class="listen-button" href="${escapeHtml(episode.link.trim())}" ` +
-      `target="_blank" rel="noopener noreferrer">▶ 듣기</a>`
+      `target="_blank" rel="noopener noreferrer" aria-label="스포티파이에서 듣기">▶ 듣기</a>`
     : `<span class="record-only">기록만 있음</span>`;
 
   return (
     `<article class="episode-card">` +
-    `<div class="episode-date">` +
-    `<span class="episode-day">${escapeHtml(dayText)}</span>` +
-    (weekdayText
-      ? `<span class="episode-weekday">${escapeHtml(weekdayText)}</span>`
-      : "") +
-    `</div>` +
-    `<div class="episode-body">` +
-    `<div class="episode-head">` +
-    `<h3 class="episode-title">${escapeHtml(shortTitle(episode.title))}</h3>` +
+    `<div class="episode-meta">` +
+    `<span class="episode-date-text">${escapeHtml(dateText)}</span>` +
     showTagHtml(episode) +
+    `<span class="episode-meta-spacer"></span>` +
+    action +
     `</div>` +
-    keywordChipsHtml(episode) + summaryDetailsHtml(episode) +
-    `<div class="episode-actions">${action}</div>` +
-    `</div>` +
+    `<h3 class="episode-title">${escapeHtml(shortTitle(episode.title))}</h3>` +
+    keywordChipsHtml(episode) +
     `</article>`
   );
 }
