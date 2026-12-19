@@ -164,6 +164,50 @@ function showTagHtml(episode) {
   return `<span class="show-tag">${escapeHtml(label)}</span>`;
 }
 
+
+/* 제목에서 쇼 이름 접두어를 뺀다 (쇼 태그가 이미 보여준다) */
+function shortTitle(title) {
+  return String(title || "").replace(/^출근길[^:：]*[:：]\s*/, "");
+}
+
+/* 요약에서 핵심 키워드만 뽑아 칩으로 보여준다. 전체 요약은 펼치기로 남긴다. */
+function keywordsOf(summary) {
+  const cleaned = String(summary || "").replace(/(\d),(\d)/g, "$1$2")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/(1부 심층|2부 추가 이슈|2부 겹친 이슈|겹친 이슈|추가 이슈|심층 이슈|실적·기업|산업·테마|매크로|사회|경제|부동산|증권·마켓|1부|2부)\s*[:：]/g, " ");
+  const seen = new Set();
+  const out = [];
+  for (const raw of cleaned.split(/[\/,;\n]|\.\s+/)) {
+    let item = raw.trim().replace(/\s+/g, " ");
+    if (item.length < 2) continue;
+    if (item.length > 22) {
+      const cut = item.slice(0, 22);
+      const space = cut.lastIndexOf(" ");
+      item = (space > 8 ? cut.slice(0, space) : cut) + "…";
+    }
+    if (seen.has(item)) continue;
+    seen.add(item);
+    out.push(item);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+function keywordChipsHtml(episode) {
+  const keywords = keywordsOf(episode.summary);
+  if (!keywords.length) return "";
+  return `<div class="keyword-chips">` +
+    keywords.map((k) => `<span class="keyword-chip">${escapeHtml(k)}</span>`).join("") +
+    `</div>`;
+}
+
+function summaryDetailsHtml(episode) {
+  const summary = summaryHtml(episode.summary);
+  if (!summary) return "";
+  return `<details class="summary-details"><summary>요약 보기</summary>` +
+    `<div class="episode-summary">${summary}</div></details>`;
+}
+
 /* ---------- 렌더링 ---------- */
 
 function renderChips() {
@@ -209,8 +253,9 @@ function renderHero(episode) {
     `<span class="hero-eyebrow">가장 최근 · ${escapeHtml(dateText)}</span>` +
     showTagHtml(episode) +
     `</div>` +
-    `<h2 class="hero-title">${escapeHtml(episode.title)}</h2>` +
-    (summary ? `<div class="hero-summary">${summary}</div>` : "") +
+    `<h2 class="hero-title">${escapeHtml(shortTitle(episode.title))}</h2>` +
+    keywordChipsHtml(episode) +
+    summaryDetailsHtml(episode) +
     action;
   els.hero.hidden = false;
 }
@@ -236,10 +281,10 @@ function episodeCardHtml(episode) {
     `</div>` +
     `<div class="episode-body">` +
     `<div class="episode-head">` +
-    `<h3 class="episode-title">${escapeHtml(episode.title)}</h3>` +
+    `<h3 class="episode-title">${escapeHtml(shortTitle(episode.title))}</h3>` +
     showTagHtml(episode) +
     `</div>` +
-    (summary ? `<div class="episode-summary">${summary}</div>` : "") +
+    keywordChipsHtml(episode) + summaryDetailsHtml(episode) +
     `<div class="episode-actions">${action}</div>` +
     `</div>` +
     `</article>`
