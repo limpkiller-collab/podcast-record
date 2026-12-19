@@ -9,8 +9,6 @@ const CATEGORIES = [
   { id: "all", label: "전체" },
   { id: "deepdive", label: "딥다이브" },
   { id: "us", label: "미국 시장" },
-  { id: "hankyung", label: "한국경제" },
-  { id: "other", label: "그 외" },
 ];
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
