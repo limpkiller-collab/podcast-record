@@ -9,6 +9,7 @@ const CATEGORIES = [
   { id: "all", label: "전체" },
   { id: "deepdive", label: "딥다이브" },
   { id: "us", label: "미국 시장" },
+  { id: "aitech", label: "AI&Tech" },
 ];
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -62,6 +63,7 @@ function classifyShow(show) {
   const s = String(show || "").toLowerCase();
   if (s.includes("딥다이브") || s.includes("deep")) return "deepdive";
   if (s.includes("미국")) return "us";
+  if (s.includes("ai&tech") || s.includes("ai와 테크") || s.includes("aitech")) return "aitech";
   if (s.includes("한국경제") || s.includes("hankyung")) return "hankyung";
   return "other";
 }
@@ -119,7 +121,7 @@ function normalizeForSearch(text) {
 function matchesQuery(episode, query) {
   const q = normalizeForSearch(query);
   if (!q) return true;
-  const haystacks = [episode.title, episode.summary, ...dateSearchTexts(episode)];
+  const haystacks = [episode.title, episode.summary, episode.show, categoryLabel(episode.category), ...dateSearchTexts(episode)];
   return haystacks.some((h) => normalizeForSearch(h).includes(q));
 }
 
